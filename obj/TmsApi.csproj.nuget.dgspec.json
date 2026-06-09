@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\Nebiyu D\\Qiyas\\tmsapi\\TmsApi.csproj": {}
+    "D:\\Nebiyu D\\Qiyas\\TmsApi\\TmsApi.csproj": {}
   },
   "projects": {
-    "D:\\Nebiyu D\\Qiyas\\tmsapi\\TmsApi.csproj": {
+    "D:\\Nebiyu D\\Qiyas\\TmsApi\\TmsApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\Nebiyu D\\Qiyas\\tmsapi\\TmsApi.csproj",
+        "projectUniqueName": "D:\\Nebiyu D\\Qiyas\\TmsApi\\TmsApi.csproj",
         "projectName": "TmsApi",
-        "projectPath": "D:\\Nebiyu D\\Qiyas\\tmsapi\\TmsApi.csproj",
+        "projectPath": "D:\\Nebiyu D\\Qiyas\\TmsApi\\TmsApi.csproj",
         "packagesPath": "C:\\Users\\Nebiyu\\.nuget\\packages\\",
-        "outputPath": "D:\\Nebiyu D\\Qiyas\\tmsapi\\obj\\",
+        "outputPath": "D:\\Nebiyu D\\Qiyas\\TmsApi\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Nebiyu\\AppData\\Roaming\\NuGet\\NuGet.Config"

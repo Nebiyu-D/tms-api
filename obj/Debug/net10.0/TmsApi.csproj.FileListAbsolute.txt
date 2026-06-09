@@ -26,3 +26,4 @@ D:\Nebiyu D\Qiyas\TmsApi\obj\Debug\net10.0\refint\TmsApi.dll
 D:\Nebiyu D\Qiyas\TmsApi\obj\Debug\net10.0\TmsApi.pdb
 D:\Nebiyu D\Qiyas\TmsApi\obj\Debug\net10.0\TmsApi.genruntimeconfig.cache
 D:\Nebiyu D\Qiyas\TmsApi\obj\Debug\net10.0\ref\TmsApi.dll
+D:\Nebiyu D\Qiyas\tmsapi\obj\Debug\net10.0\TmsApi.sourcelink.json
