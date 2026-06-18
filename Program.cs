@@ -1,62 +1,81 @@
-/*using Microsoft.AspNetCore.Authentication;
+using Scalar.AspNetCore; 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
+// Validate scopes at startup — catches captive dependency bugs immediately
+builder.Host.UseDefaultServiceProvider(options =>
+{
+    options.ValidateScopes = true;
+    options.ValidateOnBuild = true;
+});
+//services
 builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails(); 
 
+// Exercise 2: DI Lifetimes
+builder.Services.AddSingleton<EnrollmentWorker>();
+builder.Services.AddSingleton<IEnrollmentService, EnrollmentService>();
 
+builder.Services.AddSingleton<IStudentService, StudentService>();
+builder.Services.AddSingleton<ICourseService, CourseService>();
+// Exercise 3: Options Pattern — validates at startup, not at first request
+builder.Services.AddOptions<PaymentOptions>()
+    .BindConfiguration("Payments")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
-var app = builder.Build();
-
-// Configure the HTTP request pipeline.
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
-app.MapControllers();
-
-app.Run();
- 
-  //////////////////////////////////////////////////////////////////////////////////   */
-
-
-using Microsoft.AspNetCore.Authentication;
-
-var builder = WebApplication.CreateBuilder(args);
-
-// 1. SERVICES REGISTRATION
-builder.Services.AddControllers(); // Required for your template
-
-// Register our training auth scheme
+    
+// Authentication/Authorization from Session 1
 builder.Services.AddAuthentication("Training")
-    .AddScheme<AuthenticationSchemeOptions, TrainingAuthHandler>("Training", null);
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions,
+        TrainingAuthHandler>("Training", null);
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// 2. MIDDLEWARE PIPELINE
+// Middleware — order matters
 app.UseMiddleware<RequestLoggingMiddleware>();
 
-// 2. Error handling and system standard middleware
-app.UseExceptionHandler("/error"); // Wire slot early for future ProblemDetails
+// Exercise 7: environment toggle
+if (app.Environment.IsDevelopment())
+{
+    // Dev only — interactive API explorer
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+
+
+app.UseExceptionHandler();
+
+app.UseStatusCodePages();
 app.UseHttpsRedirection();
+
 app.UseRouting();
-
-
-// Authentication & Authorization MUST come before Endpoints/Mapping
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapControllers(); // Maps controller routes if any
-
-// 3. SECURED ENDPOINT
+// Session 1 endpoint
 app.MapGet("/api/assessments/results", () => Results.Ok(new
 {
     courseCode = "CS-101",
     studentId = "S-001",
     letterGrade = "A"
-})).RequireAuthorization(); // Ensures anonymous callers are blocked
+}))
+.RequireAuthorization();
 
+// Exercise 6: error test route
+app.MapGet("/api/error", () =>
+{
+    throw new TmsDatabaseException("Simulated database failure for ProblemDetails testing");
+});
+
+// Exercise 5: wire up controllers
+app.MapControllers();
+
+// Exercise 2: test the worker
+app.MapGet("/api/enrollments/worker-smoke", (EnrollmentWorker worker) =>
+{
+    worker.ProcessBatch();
+    return Results.Ok("batch processed");
+});
 app.Run();
