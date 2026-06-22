@@ -1,4 +1,6 @@
+using tms_api.Entities;
 public interface IStudentService
+
 {
     Task<IReadOnlyList<Student>> GetAllAsync();
     Task<Student?> GetByIdAsync(string id);
@@ -17,13 +19,13 @@ public class StudentService : IStudentService
         // Seed data — all students enrolled in a course
         var seeds = new[]
         {
-            new Student { Id = "S1", Name = "Abeba", Age = 22, GPA = 3.8m },
-            new Student { Id = "S2", Name = "Kidane", Age = 21, GPA = 2.4m },
-            new Student { Id = "S3", Name = "Dawit", Age = 20, GPA = 3.1m },
-            new Student { Id = "S4", Name = "Sara", Age = 23, GPA = 3.9m },
-            new Student { Id = "S5", Name = "Frehiwot", Age = 19, GPA = 2.0m },
+            new Student { Id = 1, RegistrationNumber = "STU-001", Name = "Abeba", Age = 22, GPA = 3.8m },
+            new Student { Id = 2, RegistrationNumber = "STU-002", Name = "Kidane", Age = 21, GPA = 2.4m },
+            new Student { Id = 3, RegistrationNumber = "STU-003", Name = "Dawit", Age = 20, GPA = 3.1m },
+            new Student { Id = 4, RegistrationNumber = "STU-004", Name = "Sara", Age = 23, GPA = 3.9m },
+            new Student { Id = 5, RegistrationNumber = "STU-005", Name = "Frehiwot", Age = 19, GPA = 2.0m },
         };
-        foreach (var s in seeds) _store[s.Id] = s;
+        foreach (var s in seeds) _store[s.RegistrationNumber] = s;
     }
 
     public Task<IReadOnlyList<Student>> GetAllAsync()
@@ -42,7 +44,7 @@ public class StudentService : IStudentService
 
     public Task<Student> CreateAsync(Student student)
     {
-        _store[student.Id] = student;
+        _store[student.RegistrationNumber] = student;
         _logger.LogInformation("Created student {StudentId} {StudentName}", 
             student.Id, student.Name);
         return Task.FromResult(student);

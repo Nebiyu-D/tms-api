@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using tms_api.Entities;
 
 [ApiController]
 [Route("api/students")]

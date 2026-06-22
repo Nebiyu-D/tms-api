@@ -1,3 +1,4 @@
+using tms_api.Entities;
 public interface IEnrollmentService
 {
     Task<EnrollmentRecord> EnrollAsync(string studentId, string courseCode);

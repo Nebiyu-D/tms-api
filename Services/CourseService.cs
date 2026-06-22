@@ -1,3 +1,4 @@
+using tms_api.Entities;
 public interface ICourseService
 {
     Task<IReadOnlyList<Course>> GetAllAsync();
@@ -16,12 +17,15 @@ public class CourseService : ICourseService
         _logger = logger;
         // Seed data — courses available for enrollment
         var seeds = new[]
-        {
+        {/*
             new Course { Id = "CS-101", Title = "C# Fundamentals", Capacity = 30 },
             new Course { Id = "CS-201", Title = "ASP.NET Core", Capacity = 25 },
-            new Course { Id = "CS-301", Title = "TypeScript Essentials", Capacity = 20 },
+            new Course { Id = "CS-301", Title = "TypeScript Essentials", Capacity = 20 },*/
+            new Course { Id = 1, Code = "CS-101", Title = "C# Fundamentals", Capacity = 30 },
+            new Course { Id = 2, Code = "CS-201", Title = "ASP.NET Core", Capacity = 25 },
+            new Course { Id = 3, Code = "CS-301", Title = "TypeScript Essentials", Capacity = 20 }
         };
-        foreach (var c in seeds) _store[c.Id] = c;
+        foreach (var c in seeds) _store[c.Code] = c;
     }
 
     public Task<IReadOnlyList<Course>> GetAllAsync()
@@ -40,7 +44,7 @@ public class CourseService : ICourseService
 
     public Task<Course> CreateAsync(Course course)
     {
-        _store[course.Id] = course;
+        _store[course.Code] = course;
         _logger.LogInformation("Created course {CourseId} {CourseTitle}",
             course.Id, course.Title);
         return Task.FromResult(course);

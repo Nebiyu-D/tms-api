@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using tms_api.Services;
 
 [ApiController]
 [Route("api/enrollments")]
