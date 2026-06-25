@@ -1,21 +1,34 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore; // Added for EF Core extension methods like ToListAsync
+using tms_api.Data;
 using tms_api.Entities;
-public interface IStudentService
+using tms_api.Data.Entities;
 
+namespace tms_api.Services;
+
+public interface IStudentService
 {
     Task<IReadOnlyList<Student>> GetAllAsync();
     Task<Student?> GetByIdAsync(string id);
     Task<Student> CreateAsync(Student student);
     Task<bool> DeleteAsync(string id);
+    
+    // Added signature to the interface contract for Exercise 3
+    Task<List<Student>> GetPagedStudentAsync(int pageNumber, int pageSize = 20, CancellationToken cancellationToken = default);
 }
 
 public class StudentService : IStudentService
 {
     private readonly Dictionary<string, Student> _store = new();
     private readonly ILogger<StudentService> _logger;
+    private readonly TmsDbContext _context; // 1. Added database context field
 
-    public StudentService(ILogger<StudentService> logger)
+    // 2. Combined constructor to accept both the DB Context and the Logger
+    public StudentService(TmsDbContext context, ILogger<StudentService> logger)
     {
+        _context = context;
         _logger = logger;
+        
         // Seed data — all students enrolled in a course
         var seeds = new[]
         {
@@ -45,7 +58,7 @@ public class StudentService : IStudentService
     public Task<Student> CreateAsync(Student student)
     {
         _store[student.RegistrationNumber] = student;
-        _logger.LogInformation("Created student {StudentId} {StudentName}", 
+        _logger.LogInformation("Created student {StudentId} {StudentName}",
             student.Id, student.Name);
         return Task.FromResult(student);
     }
@@ -59,4 +72,33 @@ public class StudentService : IStudentService
             _logger.LogWarning("Delete failed student {StudentId} not found", id);
         return Task.FromResult(removed);
     }
+
+    // M5- session-2 pagination fixed implementation
+    public async Task<List<Student>> GetPagedStudentAsync(int pageNumber, int pageSize = 20, CancellationToken cancellationToken = default)
+    {
+        if (pageNumber < 1) pageNumber = 1;
+
+        // 3. Using '_context' fields and performing stable processing inside PostgreSQL directly
+        return await _context.Students
+            .OrderBy(s => s.Name)
+            .ThenBy(s => s.Id)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken); 
+    }
+    
+// TODO 2: Top 5 courses by enrollment GroupBy, order by count, Take(5)
+    public async Task<List<CourseSummary>> GetTopCoursesAsync()
+{
+    return await _context.Enrollments
+        .GroupBy(e => e.Course.Title)
+        .Select(g => new CourseSummary
+        {
+            CourseTitle = g.Key,
+            EnrollmentCount = g.Count()
+        })
+        .OrderByDescending(c => c.EnrollmentCount)
+        .Take(5)
+        .ToListAsync();
+}
 }

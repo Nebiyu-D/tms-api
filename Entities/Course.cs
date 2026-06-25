@@ -8,6 +8,6 @@ namespace tms_api.Entities
         public required string Code { get; set; }
         public required string Title { get; set; }
         public int Capacity { get; set; }
-public ICollection<Enrollment> GetEnrollments { get; set; } = new List<Enrollment>();
+        public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
     }
 }

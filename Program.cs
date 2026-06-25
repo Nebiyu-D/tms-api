@@ -20,10 +20,10 @@ builder.Services.AddProblemDetails();
 
 // Exercise 2: DI Lifetimes
 builder.Services.AddSingleton<EnrollmentWorker>();
-builder.Services.AddSingleton<IEnrollmentService, EnrollmentService>();
 
-builder.Services.AddSingleton<IStudentService, StudentService>();
-builder.Services.AddSingleton<ICourseService, CourseService>();
+builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
+builder.Services.AddScoped<IStudentService, StudentService>();
+builder.Services.AddScoped<ICourseService, CourseService>();
 // Exercise 3: Options Pattern — validates at startup, not at first request
 builder.Services.AddOptions<PaymentOptions>()
     .BindConfiguration("Payments")

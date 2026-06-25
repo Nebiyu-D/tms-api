@@ -97,7 +97,8 @@ namespace TmsApi.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
 
@@ -128,7 +129,8 @@ namespace TmsApi.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.HasIndex("StudentId");
+                    b.HasIndex("StudentId", "CourseId")
+                        .IsUnique();
 
                     b.ToTable("Enrollments");
                 });
@@ -152,7 +154,8 @@ namespace TmsApi.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
 
                     b.Property<string>("RegistrationNumber")
                         .IsRequired()
@@ -196,9 +199,9 @@ namespace TmsApi.Migrations
             modelBuilder.Entity("tms_api.Entities.Enrollment", b =>
                 {
                     b.HasOne("tms_api.Entities.Course", "Course")
-                        .WithMany("GetEnrollments")
+                        .WithMany("Enrollments")
                         .HasForeignKey("CourseId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("tms_api.Entities.Student", "Student")
@@ -214,7 +217,7 @@ namespace TmsApi.Migrations
 
             modelBuilder.Entity("tms_api.Entities.Course", b =>
                 {
-                    b.Navigation("GetEnrollments");
+                    b.Navigation("Enrollments");
                 });
 
             modelBuilder.Entity("tms_api.Entities.Student", b =>
