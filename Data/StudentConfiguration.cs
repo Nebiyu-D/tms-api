@@ -4,8 +4,10 @@ using tms_api.Entities;
 namespace tms_api.Data;
 public class StudentConfiguration : IEntityTypeConfiguration<Student>
 {
+    
     public void Configure(EntityTypeBuilder<Student> b)
     {
+        
         b.HasKey(s => s.Id);
         b.Property(s => s.Name).IsRequired().HasMaxLength(150);
 

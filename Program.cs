@@ -126,4 +126,44 @@ context.SaveChanges();
 }
 }
 
+
+
+// Exercise 7 Part A (N+1 Bug)
+app.MapGet("/test-nplusone", async (TmsDbContext db, CancellationToken cancellationToken) =>
+{
+    // Part A Code
+    var students = await db.Students.AsNoTracking().ToListAsync(cancellationToken);
+    foreach (var s in students)
+    {
+        var count = await db.Enrollments
+            .AsNoTracking()
+            .CountAsync(e => e.StudentId == s.Id, cancellationToken);
+
+        Console.WriteLine($"{s.Name}: {count} enrollments");
+    }
+
+    return Results.Ok("Check your terminal logs for the N+1 queries!");
+});
+
+// Exercise 7 Part B (The Fix)
+app.MapGet("/test-shaped", async (TmsDbContext db, CancellationToken cancellationToken) =>
+{
+    // Part B Code
+    var report = await db.Students
+        .AsNoTracking()
+        .Select(s => new
+        {
+            s.Name,
+            EnrollmentCount = s.Enrollments.Count
+        })
+        .ToListAsync(cancellationToken);
+
+    foreach (var r in report)
+    {
+        Console.WriteLine($"{r.Name}: {r.EnrollmentCount} enrollments");
+    }
+
+    return Results.Ok("Check your terminal logs for the clean, single query!");
+});
+
 app.Run();

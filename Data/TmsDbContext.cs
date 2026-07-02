@@ -11,7 +11,26 @@ public class TmsDbContext(DbContextOptions<TmsDbContext> options) : DbContext(op
     public DbSet<Certificate> Certificates => Set<Certificate>();
 
 protected override void OnModelCreating(ModelBuilder b)
-{
+    {
+    
     b.ApplyConfigurationsFromAssembly(typeof(TmsDbContext).Assembly);
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+{
+    var entries = ChangeTracker
+        .Entries()
+        .Where(e => e.State == EntityState.Added || e.State == EntityState.Modified);
+
+    foreach (var entry in entries)
+    {
+        // Check if the entity has our shadow property configured
+        if (entry.Metadata.FindProperty("LastUpdated") != null)
+        {
+            entry.Property("LastUpdated").CurrentValue = DateTime.UtcNow;
+        }
+    }
+
+    return base.SaveChangesAsync(cancellationToken);
 }
 }
