@@ -1,3 +1,5 @@
+using tms_api.Services;
+
 public class EnrollmentWorker
 {
     // IServiceScopeFactory — the correct way for a singleton to use a scoped service

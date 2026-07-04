@@ -6,7 +6,9 @@ public class CourseConfiguration : IEntityTypeConfiguration<Course>
     public void Configure(EntityTypeBuilder<Course> b)
     {
         b.HasKey(c => c.Id);
+        b.Property(c=> c.Code).IsRequired().HasMaxLength(50);
         b.Property(c => c.Title).IsRequired().HasMaxLength(200);
+        b.HasIndex(c => c.Code).IsUnique();
 
         b.HasMany(c => c.Enrollments)
             .WithOne(e => e.Course)

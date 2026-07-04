@@ -21,10 +21,9 @@ builder.Services.AddProblemDetails();
 // Exercise 2: DI Lifetimes
 builder.Services.AddSingleton<EnrollmentWorker>();
 
-builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
 builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
-// Exercise 3: Options Pattern — validates at startup, not at first request
+builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();     // Exercise 3: Options Pattern — validates at startup, not at first request
 builder.Services.AddOptions<PaymentOptions>()
     .BindConfiguration("Payments")
     .ValidateDataAnnotations()
@@ -108,15 +107,15 @@ new() { RegistrationNumber = "TMS-2026-0005", Name = "EvanWright", GPA = 2.5m, I
 context.Students.AddRange(students);
 var courses = new List<Course>
 {
-new() { Code = "CS-101", Title = "Introduction to ComputerScience", Capacity = 30 },
-new() { Code = "CS-201", Title = "Data Structures and Algorithms", Capacity = 25 },
-new() { Code = "MAT-101", Title = "Calculus I", Capacity =40 }
+new() { Code = "CS-101", Title = "Introduction to ComputerScience",MaxCapacity = 30 },
+new() { Code = "CS-201", Title = "Data Structures and Algorithms", MaxCapacity= 25 },
+new() { Code = "MAT-101", Title = "Calculus I", MaxCapacity =40 }
 };
 context.Courses.AddRange(courses);
 context.SaveChanges();
 var enrollments = new List<Enrollment>
 {
-new() { StudentId = students[0].Id, CourseId = courses[0].Id, Grade = 4.0m },
+new() { StudentId = students[0].Id, CourseId = courses[0].Id, Grade = 4.0m },       
 new() { StudentId = students[0].Id, CourseId = courses[1].Id, Grade = 3.6m },
 new() { StudentId = students[1].Id, CourseId = courses[0].Id, Grade = 2.8m },
 new() { StudentId = students[3].Id, CourseId = courses[1].Id, Grade = 3.9m }

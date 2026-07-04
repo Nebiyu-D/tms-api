@@ -1,14 +1,33 @@
+using Microsoft.EntityFrameworkCore;
+using tms_api.Data;
 using tms_api.Entities;
-public interface IEnrollmentService
-{
-    Task<EnrollmentRecord> EnrollAsync(string studentId, string courseCode);
-    Task<EnrollmentRecord?> GetByIdAsync(string id);
-    Task<IReadOnlyList<EnrollmentRecord>> GetAllAsync();
-    Task<bool> DeleteAsync(string id);
-}
+using tms_api.Dtos;
 
-public class EnrollmentService : IEnrollmentService
+
+namespace tms_api.Services;
+   
+    public class EnrollmentService(TmsDbContext context, ILogger<EnrollmentService> logger) : IEnrollmentService
 {
+    public Task<EnrollmentResponseDto?> GetByIdAsync(int courseId, int id, CancellationToken ct) =>
+            context.Enrollments
+            .AsNoTracking()
+            .Where(e => e.Id == id && e.CourseId == courseId)
+            .Select(e => new EnrollmentResponseDto(e.Id, e.CourseId, e.StudentId, e.EnrolledAt))
+            .FirstOrDefaultAsync(ct);
+    public async Task<EnrollmentResponseDto> CreateAsync(int courseId, EnrollStudentRequest request, CancellationToken ct)
+    {
+            var enrollment = new Enrollment
+        {
+            CourseId = courseId,
+            StudentId = request.StudentId,
+            EnrolledAt = DateTime.UtcNow
+        };
+        throw new NotImplementedException();    
+    }
+}
+  
+  /////////////////////////////////////////////////////////////////////////////////////////////////
+  /* 
     private readonly Dictionary<string, EnrollmentRecord> _store = new();
     private readonly ILogger<EnrollmentService> _logger;
 
@@ -74,3 +93,4 @@ public class EnrollmentService : IEnrollmentService
         return Task.FromResult(removed);
     }
 }
+*/
