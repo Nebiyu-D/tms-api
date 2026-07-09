@@ -41,71 +41,46 @@ public class CourseService(TmsDbContext context, ILogger<CourseService> logger) 
 
     public Task<bool> CodeExistsAsync(string code, CancellationToken ct) =>
         context.Courses.AsNoTracking().AnyAsync(c => c.Code == code, ct);
-}
 
-
-
-
-
-
-/*using tms_api.Entities;
-public interface ICourseService
+    public async Task<PagedResponse<CourseResponseDto>> GetCoursesAsync(PagedRequest request, CancellationToken ct)
 {
-    Task<IReadOnlyList<Course>> GetAllAsync();
-    Task<Course?> GetByIdAsync(string id);
-    Task<Course> CreateAsync(Course course);
-    Task<bool> DeleteAsync(string id);
+    var query = context.Courses.AsNoTracking();
+
+    if (!string.IsNullOrWhiteSpace(request.Search))
+    {
+        query = query.Where(c => EF.Functions.ILike(c.Title, $"%{request.Search}%") 
+                              || EF.Functions.ILike(c.Code, $"%{request.Search}%"));
+    }
+
+    var totalCount = await query.CountAsync(ct);
+
+    query = request.OrderBy switch
+    {
+        "Code" => request.Descending ? query.OrderByDescending(c => c.Code) : query.OrderBy(c => c.Code),
+        "MaxCapacity" => request.Descending ? query.OrderByDescending(c => c.MaxCapacity) : query.OrderBy(c => c.MaxCapacity),
+        _ => request.Descending ? query.OrderByDescending(c => c.Title) : query.OrderBy(c => c.Title)
+    };
+
+    var items = await query
+        .Skip((request.Page - 1) * request.PageSize)
+        .Take(request.PageSize)
+        .Select(c => new CourseResponseDto(c.Id, c.Code, c.Title, c.MaxCapacity, c.Enrollments.Count))
+        .ToListAsync(ct);
+
+    return new PagedResponse<CourseResponseDto>
+    {
+        Items = items,
+        TotalCount = totalCount,
+        Page = request.Page,
+        PageSize = request.PageSize
+    };
+    throw new NotImplementedException();
+}
 }
 
-public class CourseService : ICourseService
-{
-    private readonly Dictionary<string, Course> _store = new();
-    private readonly ILogger<CourseService> _logger;
 
-    public CourseService(ILogger<CourseService> logger)
-    {
-        _logger = logger;
-        // Seed data — courses available for enrollment
-        var seeds = new[]
-        {
-            new Course { Id = 1, Code = "CS-101", Title = "C# Fundamentals", MaxCapacity = 30 },
-            new Course { Id = 2, Code = "CS-201", Title = "ASP.NET Core", MaxCapacity = 25 },
-            new Course { Id = 3, Code = "CS-301", Title = "TypeScript Essentials", MaxCapacity = 20 }
-        };
-        foreach (var c in seeds) _store[c.Code] = c;
-    }
 
-    public Task<IReadOnlyList<Course>> GetAllAsync()
-    {
-        IReadOnlyList<Course> all = _store.Values.ToList();
-        return Task.FromResult(all);
-    }
 
-    public Task<Course?> GetByIdAsync(string id)
-    {
-        _store.TryGetValue(id, out var course);
-        if (course is null)
-            _logger.LogWarning("Course {CourseId} not found", id);
-        return Task.FromResult(course);
-    }
 
-    public Task<Course> CreateAsync(Course course)
-    {
-        _store[course.Code] = course;
-        _logger.LogInformation("Created course {CourseId} {CourseTitle}",
-            course.Id, course.Title);
-        return Task.FromResult(course);
-    }
 
-    public Task<bool> DeleteAsync(string id)
-    {
-        var removed = _store.Remove(id);
-        if (removed)
-            _logger.LogInformation("Deleted course {CourseId}", id);
-        else
-            _logger.LogWarning("Delete failed course {CourseId} not found", id);
-        return Task.FromResult(removed);
-    }
-}
-*/
 

@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using tms_api.Data;
 using tms_api.Entities;
 using tms_api.Services;
+using tms_api.Persistence;
+using tms_api.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +31,11 @@ builder.Services.AddOptions<PaymentOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+builder.Services.AddControllers(options =>
+    {
+        options.Filters.Add<AuditLogFilter>();
+    });
+
 // M5 Register TmsDbContext scoped for incoming HTTP requests
 builder.Services.AddDbContext<TmsDbContext>(options =>options.UseNpgsql(builder.Configuration.GetConnectionString("TmsDatabase"))
     .LogTo(Console.WriteLine, LogLevel.Information)  //Log SQL to output window
@@ -45,10 +52,8 @@ var app = builder.Build();
 // Middleware — order matters
 app.UseMiddleware<RequestLoggingMiddleware>();
 
-// Exercise 7: environment toggle
 if (app.Environment.IsDevelopment())
 {
-    // Dev only — interactive API explorer
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
@@ -126,8 +131,6 @@ context.SaveChanges();
 }
 
 
-
-// Exercise 7 Part A (N+1 Bug)
 app.MapGet("/test-nplusone", async (TmsDbContext db, CancellationToken cancellationToken) =>
 {
     // Part A Code
@@ -165,4 +168,11 @@ app.MapGet("/test-shaped", async (TmsDbContext db, CancellationToken cancellatio
     return Results.Ok("Check your terminal logs for the clean, single query!");
 });
 
+
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var context = scope.ServiceProvider.GetRequiredService<TmsDbContext>();
+    await DataSeeder.SeedAsync(context);
+}
 app.Run();
