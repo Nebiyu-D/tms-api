@@ -24,6 +24,19 @@ namespace tms_api.Services;
         };
         throw new NotImplementedException();    
     }
+    // Place this right underneath your CreateAsync method:
+    public async Task<IReadOnlyList<EnrollmentResponseDto>> GetByCourseAsync(int courseId, CancellationToken ct)
+    {
+        return await context.Enrollments
+            .AsNoTracking() 
+            .Where(e => e.CourseId == courseId) 
+            .Select(e => new EnrollmentResponseDto(
+                e.Id, 
+                e.CourseId, 
+                e.StudentId, 
+                e.EnrolledAt))
+            .ToListAsync(ct);
+    }
 }
   
   /////////////////////////////////////////////////////////////////////////////////////////////////
