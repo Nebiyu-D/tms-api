@@ -56,15 +56,12 @@ public class CoursesController(
             }
         }
 
-        var detailDto = new CourseDetailDto
-        {
-            Id = course.Id,
-            Code = course.Code,
-            Title = course.Title,
-            MaxCapacity = course.MaxCapacity,
-            EnrollmentCount = course.EnrollmentCount,
-            Links = links
-        };
+        var detailDto = new CourseDetailDto(
+            course.Id,
+            course.Code,
+            course.Title,
+            course.MaxCapacity,
+            course.EnrollmentCount);
 
         return Ok(detailDto);
     }

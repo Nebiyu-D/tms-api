@@ -1,21 +1,78 @@
+/*using Microsoft.EntityFrameworkCore;
+using tms_api.Data;
+using tms_api.Dtos;
+using tms_api.Entities;
+
+
+namespace tms_api.Services;
+
+public class StudentService(TmsDbContext context) : IStudentService
+{
+    public async Task<StudentResponseDto?> GetByIdAsync(int id, CancellationToken ct)
+    {
+        return await context.Students
+            .AsNoTracking()
+            .Where(s => s.Id == id && !s.IsDeleted)
+            .Select(s => new StudentResponseDto(
+                s.Id, s.RegistrationNumber, s.Name, s.Age, s.GPA, s.IsActive, s.IsDeleted, s.StudentCount))
+            .FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<bool> RegistrationNumberExistsAsync(string regNum, CancellationToken ct)
+    {
+        return await context.Students.AsNoTracking().AnyAsync(s => s.RegistrationNumber == regNum, ct);
+    }
+
+    public async Task<PagedResponse<StudentResponseDto>> GetPagedStudentsAsync(PagedRequest request, CancellationToken ct)
+    {
+        var query = context.Students.AsNoTracking().Where(s => !s.IsDeleted);
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            query = query.Where(s => EF.Functions.ILike(s.Name, $"%{request.Search}%") 
+                                  || EF.Functions.ILike(s.RegistrationNumber, $"%{request.Search}%"));
+        }
+
+    
+        var totalCount = await query.CountAsync(ct);
+
+    
+        query = request.OrderBy switch
+        {
+            "RegistrationNumber" => request.Descending ? query.OrderByDescending(s => s.RegistrationNumber) : query.OrderBy(s => s.RegistrationNumber),
+            "GPA" => request.Descending ? query.OrderByDescending(s => s.GPA) : query.OrderBy(s => s.GPA),
+            "Age" => request.Descending ? query.OrderByDescending(s => s.Age) : query.OrderBy(s => s.Age),
+            _ => request.Descending ? query.OrderByDescending(s => s.Name) : query.OrderBy(s => s.Name)
+        };
+
+        // 4. Bound segment offsets and map structures[cite: 2]
+        var items = await query
+            .Skip((request.Page - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .Select(s => new StudentResponseDto(
+                s.Id, s.RegistrationNumber, s.Name, s.Age, s.GPA, s.IsActive, s.IsDeleted, s.StudentCount))
+            .ToListAsync(ct);
+
+        return new PagedResponse<StudentResponseDto>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            Page = request.Page,
+            PageSize = request.PageSize
+        };
+    }
+    
+}
+*/
+
+
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore; // Added for EF Core extension methods like ToListAsync
+using Microsoft.EntityFrameworkCore;
 using tms_api.Data;
 using tms_api.Entities;
 using tms_api.Data.Entities;
 
 namespace tms_api.Services;
-
-public interface IStudentService
-{
-    Task<IReadOnlyList<Student>> GetAllAsync();
-    Task<Student?> GetByIdAsync(string id);
-    Task<Student> CreateAsync(Student student);
-    Task<bool> DeleteAsync(string id);
-    
-    // Added signature to the interface contract for Exercise 3
-    Task<List<Student>> GetPagedStudentAsync(int pageNumber, int pageSize = 20, CancellationToken cancellationToken = default);
-}
 
 public class StudentService : IStudentService
 {
@@ -73,12 +130,10 @@ public class StudentService : IStudentService
         return Task.FromResult(removed);
     }
 
-    // M5- session-2 pagination fixed implementation
     public async Task<List<Student>> GetPagedStudentAsync(int pageNumber, int pageSize = 20, CancellationToken cancellationToken = default)
     {
         if (pageNumber < 1) pageNumber = 1;
 
-        // 3. Using '_context' fields and performing stable processing inside PostgreSQL directly
         return await _context.Students
             .OrderBy(s => s.Name)
             .ThenBy(s => s.Id)
@@ -87,7 +142,6 @@ public class StudentService : IStudentService
             .ToListAsync(cancellationToken); 
     }
     
-// TODO 2: Top 5 courses by enrollment GroupBy, order by count, Take(5)
     public async Task<List<CourseSummary>> GetTopCoursesAsync()
 {
     return await _context.Enrollments

@@ -5,6 +5,8 @@ using tms_api.Entities;
 using tms_api.Services;
 using tms_api.Persistence;
 using tms_api.Filters;
+using Asp.Versioning;
+using tms_api.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +49,29 @@ builder.Services.AddAuthentication("Training")
         TrainingAuthHandler>("Training", null);
 builder.Services.AddAuthorization();
 
+builder.Services.AddOpenApi("v1", options =>
+{
+    options.ShouldInclude = description =>
+    description.GroupName == "v1";
+});
+builder.Services.AddOpenApi("V2", options =>
+{
+    options .ShouldInclude = description =>
+    description.GroupName =="V2";
+});
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.ReportApiVersions = true;
+    options.ApiVersionReader =new UrlSegmentApiVersionReader();
+})
+.AddApiExplorer(options =>
+{
+    options.GroupNameFormat = "'v'VVV";
+    options.SubstituteApiVersionInUrl = true;
+});
+
 var app = builder.Build();
 
 // Middleware — order matters
@@ -55,7 +80,15 @@ app.UseMiddleware<RequestLoggingMiddleware>();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapScalarApiReference(options =>
+    {
+        options.WithTitle("Tms Ap Reference")
+                .WithTheme(ScalarTheme.DeepSpace)
+                .WithDefaultHttpClient(ScalarTarget.CSharp,ScalarClient.HttpClient);
+        options
+                .AddDocument("v1", "API Version 1.0")
+                .AddDocument("v2", "Api Version2.0");
+    });
 }
 
 
@@ -77,13 +110,8 @@ app.MapGet("/api/assessments/results", () => Results.Ok(new
 }))
 .RequireAuthorization();
 
-/* Exercise 6: error test route
-app.MapGet("/api/error", () =>
-{
-    throw new TmsDatabaseException("Simulated database failure for ProblemDetails testing");
-}); */
+app.UseMiddleware<V1DeprecationMiddleware>();
 
-// Exercise 5: wire up controllers
 app.MapControllers();
 
 // Exercise 2: test the worker
