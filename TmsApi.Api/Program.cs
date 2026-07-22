@@ -5,6 +5,11 @@ using Asp.Versioning;
 using TmsApi.Domain.Entities;
 using TmsApi.Api.Middlewares;
 using TmsApi.Api.Filters;
+using FluentValidation;
+using MediatR;
+using TmsApi.Api.ExceptionHandlers;
+using TmsApi.Application.Behaviors;
+using TmsApi.Application.Enrollments.Commands;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -16,6 +21,14 @@ builder.Host.UseDefaultServiceProvider(options =>
     options.ValidateOnBuild = true;
 });
 //services
+builder.Services.AddMediatR(cfg =>
+    cfg.RegisterServicesFromAssembly(typeof(EnrollStudentHandler).Assembly));
+builder.Services.AddValidatorsFromAssembly(typeof(EnrollStudentValidator).Assembly);
+builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
+builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
@@ -26,7 +39,7 @@ builder.Services.AddSingleton<EnrollmentWorker>();
 
 builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
-builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();     // Exercise 3: Options Pattern — validates at startup, not at first request
+builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();     
 builder.Services.AddOptions<PaymentOptions>()
     .BindConfiguration("Payments")
     .ValidateDataAnnotations()
@@ -73,6 +86,7 @@ var app = builder.Build();
 
 // Middleware — order matters
 app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
