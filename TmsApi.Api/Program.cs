@@ -1,0 +1,203 @@
+using Scalar.AspNetCore;
+using Microsoft.EntityFrameworkCore;
+using TmsApi.Infrastructure.Persistence;
+using Asp.Versioning;
+using TmsApi.Domain.Entities;
+using TmsApi.Api.Middlewares;
+using TmsApi.Api.Filters;
+
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Validate scopes at startup — catches captive dependency bugs immediately
+builder.Host.UseDefaultServiceProvider(options =>
+{
+    options.ValidateScopes = true;
+    options.ValidateOnBuild = true;
+});
+//services
+
+builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails(); 
+
+// Exercise 2: DI Lifetimes
+builder.Services.AddSingleton<EnrollmentWorker>();
+
+builder.Services.AddScoped<IStudentService, StudentService>();
+builder.Services.AddScoped<ICourseService, CourseService>();
+builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();     // Exercise 3: Options Pattern — validates at startup, not at first request
+builder.Services.AddOptions<PaymentOptions>()
+    .BindConfiguration("Payments")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddControllers(options =>
+    {
+        options.Filters.Add<AuditLogFilter>();
+    });
+
+// M5 Register TmsDbContext scoped for incoming HTTP requests
+builder.Services.AddDbContext<TmsDbContext>(options =>options.UseNpgsql(builder.Configuration.GetConnectionString("TmsDatabase")));  //show parameter in query logs (dev only)
+
+// Authentication/Authorization from Session 1
+builder.Services.AddAuthentication("Training")
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions,
+        TrainingAuthHandler>("Training", null);
+builder.Services.AddAuthorization();
+
+builder.Services.AddOpenApi("v1", options =>
+{
+    options.ShouldInclude = description =>
+    description.GroupName == "v1";
+});
+builder.Services.AddOpenApi("V2", options =>
+{
+    options .ShouldInclude = description =>
+    description.GroupName =="V2";
+});
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.ReportApiVersions = true;
+    options.ApiVersionReader =new UrlSegmentApiVersionReader();
+})
+.AddApiExplorer(options =>
+{
+    options.GroupNameFormat = "'v'VVV";
+    options.SubstituteApiVersionInUrl = true;
+});
+
+var app = builder.Build();
+
+// Middleware — order matters
+app.UseMiddleware<RequestLoggingMiddleware>();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference(options =>
+    {
+        options.WithTitle("Tms Ap Reference")
+                .WithTheme(ScalarTheme.DeepSpace)
+                .WithDefaultHttpClient(ScalarTarget.CSharp,ScalarClient.HttpClient);
+        options
+                .AddDocument("v1", "API Version 1.0")
+                .AddDocument("v2", "Api Version2.0");
+    });
+}
+
+
+app.UseExceptionHandler();
+
+app.UseStatusCodePages();
+app.UseHttpsRedirection();
+
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Session 1 endpoint
+app.MapGet("/api/assessments/results", () => Results.Ok(new
+{
+    courseCode = "CS-101",
+    studentId = "S-001",
+    letterGrade = "A"
+}))
+.RequireAuthorization();
+
+app.UseMiddleware<V1DeprecationMiddleware>();
+
+app.MapControllers();
+
+// Exercise 2: test the worker
+app.MapGet("/api/enrollments/worker-smoke", (EnrollmentWorker worker) =>
+{
+    worker.ProcessBatch();
+    return Results.Ok("batch processed");
+});
+
+//M5 session 2
+// Seed test data at startup
+using (var scope = app.Services.CreateScope())
+{
+var context = scope.ServiceProvider.GetRequiredService<TmsDbContext>();
+context.Database.Migrate(); 
+if (!context.Students.Any())
+{
+var students = new List<Student>
+{
+new() { RegistrationNumber = "TMS-2026-0001", Name = "Alice Smith", GPA = 3.8m, IsActive = true },
+new() { RegistrationNumber = "TMS-2026-0002", Name = "Bob Jones", GPA = 2.9m, IsActive = true },
+new() { RegistrationNumber = "TMS-2026-0003", Name = "Charlie Brown", GPA = 3.4m, IsActive = false },
+new() { RegistrationNumber = "TMS-2026-0004", Name = "DianaPrince", GPA = 3.9m, IsActive = true },
+new() { RegistrationNumber = "TMS-2026-0005", Name = "EvanWright", GPA = 2.5m, IsActive = true }
+};
+context.Students.AddRange(students);
+var courses = new List<Course>
+{
+new() { Code = "CS-101", Title = "Introduction to ComputerScience",MaxCapacity = 30 },
+new() { Code = "CS-201", Title = "Data Structures and Algorithms", MaxCapacity= 25 },
+new() { Code = "MAT-101", Title = "Calculus I", MaxCapacity =40 }
+};
+context.Courses.AddRange(courses);
+context.SaveChanges();
+var enrollments = new List<Enrollment>
+{
+new() { StudentId = students[0].Id, CourseId = courses[0].Id, Grade = 4.0m },       
+new() { StudentId = students[0].Id, CourseId = courses[1].Id, Grade = 3.6m },
+new() { StudentId = students[1].Id, CourseId = courses[0].Id, Grade = 2.8m },
+new() { StudentId = students[3].Id, CourseId = courses[1].Id, Grade = 3.9m }
+};
+context.Enrollments.AddRange(enrollments);
+context.SaveChanges();
+}
+}
+
+
+app.MapGet("/test-nplusone", async (TmsDbContext db, CancellationToken cancellationToken) =>
+{
+    // Part A Code
+    var students = await db.Students.AsNoTracking().ToListAsync(cancellationToken);
+    foreach (var s in students)
+    {
+        var count = await db.Enrollments
+            .AsNoTracking()
+            .CountAsync(e => e.StudentId == s.Id, cancellationToken);
+
+        Console.WriteLine($"{s.Name}: {count} enrollments");
+    }
+
+    return Results.Ok("Check your terminal logs for the N+1 queries!");
+});
+
+// Exercise 7 Part B (The Fix)
+app.MapGet("/test-shaped", async (TmsDbContext db, CancellationToken cancellationToken) =>
+{
+    // Part B Code
+    var report = await db.Students
+        .AsNoTracking()
+        .Select(s => new
+        {
+            s.Name,
+            EnrollmentCount = s.Enrollments.Count
+        })
+        .ToListAsync(cancellationToken);
+
+    foreach (var r in report)
+    {
+        Console.WriteLine($"{r.Name}: {r.EnrollmentCount} enrollments");
+    }
+
+    return Results.Ok("Check your terminal logs for the clean, single query!");
+});
+
+
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var context = scope.ServiceProvider.GetRequiredService<TmsDbContext>();
+    await DataSeeder.SeedAsync(context);
+}
+app.Run();
