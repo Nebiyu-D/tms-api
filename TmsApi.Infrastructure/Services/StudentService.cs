@@ -67,12 +67,11 @@ public class StudentService(TmsDbContext context) : IStudentService
 
 //using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using TmsApi.Infrastructure.Persistence;
+using TmsApi.Application.Interfaces;
 using TmsApi.Domain.Entities;
 using tms_api.Data.Entities;
 using TmsApi.Application.DTOs;
 using Microsoft.Extensions.Logging;
-using tms_api.Data;
 
 namespace TmsApi.Infrastructure.Persistence;
 

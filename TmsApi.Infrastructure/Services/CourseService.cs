@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TmsApi.Domain.Entities;
-using TmsApi.Infrastructure.Persistence;
 using TmsApi.Application.DTOs;
+using TmsApi.Application.Interfaces;
 using Microsoft.Extensions.Logging;
 
 
@@ -77,6 +77,11 @@ public class CourseService(TmsDbContext context, ILogger<CourseService> logger) 
     };
     throw new NotImplementedException();
 }
+public async Task<Course?> GetByCodeAsync(string courseCode, CancellationToken ct)
+    {
+        // implementation
+        return null;
+    }
 }
 
 

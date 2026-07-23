@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using TmsApi.Infrastructure.Persistence;
+using TmsApi.Application.Interfaces;
 
 //namespace TmsApi.Infrastructure.Persistence;
 public class EnrollmentWorker

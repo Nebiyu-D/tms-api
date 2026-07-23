@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using TmsApi.Domain.Entities;
-using TmsApi.Infrastructure.Persistence;
+using TmsApi.Application.Interfaces;
 
 [ApiController]
 [Route("api/students")]

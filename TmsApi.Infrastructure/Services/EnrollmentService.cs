@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using TmsApi.Infrastructure.Persistence;
+using TmsApi.Application.Interfaces;
 using TmsApi.Domain.Entities;
 using TmsApi.Application.DTOs;
 using Microsoft.Extensions.Logging;
@@ -37,6 +37,21 @@ namespace TmsApi.Infrastructure.Persistence;
                 e.StudentId, 
                 e.EnrolledAt))
             .ToListAsync(ct);
+    }
+    public async Task<bool> ExistsAsync(int studentId, string courseCode, CancellationToken ct)
+    {
+        // query your repository/database here
+        return false;
+    }
+    public Task AddAsync(Enrollment enrollment, CancellationToken ct)
+    {
+        // implementation
+        return Task.CompletedTask;
+    }
+    public async Task<IReadOnlyList<Enrollment>> GetByStudentIdAsync(int studentId, CancellationToken ct)
+    {
+        // implementation here
+        return new List<Enrollment>();
     }
 }
   

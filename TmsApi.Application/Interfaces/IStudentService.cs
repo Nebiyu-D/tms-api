@@ -1,7 +1,7 @@
 using TmsApi.Application.DTOs;
 using TmsApi.Domain.Entities;
 
-namespace TmsApi.Infrastructure.Persistence;
+namespace TmsApi.Application.Interfaces;
 public interface IStudentService
 {
     Task<IReadOnlyList<Student>> GetAllAsync();

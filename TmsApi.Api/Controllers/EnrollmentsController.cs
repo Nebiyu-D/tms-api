@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using TmsApi.Infrastructure.Persistence;
+using TmsApi.Application.Interfaces;
 using TmsApi.Application.DTOs;
 
 namespace TmsApi.Api.Controllers;

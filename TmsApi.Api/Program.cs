@@ -4,6 +4,7 @@ using TmsApi.Infrastructure.Persistence;
 using Asp.Versioning;
 using TmsApi.Domain.Entities;
 using TmsApi.Api.Middlewares;
+using TmsApi.Application.Interfaces;
 using TmsApi.Api.Filters;
 using FluentValidation;
 using MediatR;
