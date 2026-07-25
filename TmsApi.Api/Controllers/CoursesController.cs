@@ -12,17 +12,25 @@ namespace TmsApi.Api.Controllers;
 [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
 public class CoursesController(
     ICourseService courseService,
+    ICachedCourseService cachedCourseService,
     LinkGenerator linkGenerator) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(PagedResponse<CourseResponseDto>), StatusCodes.Status200OK)]
     [EndpointSummary("List courses with pagination")]
     [EndpointDescription("Returns a paginated, optionally filtered list of TMS courses. PageSize is capped at 50.")]
-    public async Task<IActionResult> GetCourses([FromQuery] PagedRequest request, CancellationToken ct)
-    {
-        var result = await courseService.GetCoursesAsync(request, ct);
-        return Ok(result);
-    }
+    // public async Task<IActionResult> GetCourses([FromQuery] PagedRequest request, CancellationToken ct)
+    // {
+    //     var result = await courseService.GetCoursesAsync(request, ct);
+    //     return Ok(result);
+    // }
+
+    public async Task<IActionResult> GetAll(CancellationToken ct)
+{
+    // Fetches from HybridCache first!
+    var courses = await cachedCourseService.GetAllCoursesAsync(ct); 
+    return Ok(courses);
+}
 
     [HttpGet("{id:int}", Name = nameof(GetCourseById))]
     [ProducesResponseType(typeof(CourseDetailDto), StatusCodes.Status200OK)]

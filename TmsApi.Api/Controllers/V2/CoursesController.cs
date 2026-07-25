@@ -3,12 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TmsApi.Infrastructure.Persistence;
 
-//namespace tms_api.Controllers.V2;
 namespace TmsApi.Api.Controllers.V2;
 
 [ApiController]
 [Route("api/v{version:apiVersion}/courses")]
 [ApiVersion("2.0")]
+
 public class CoursesController(TmsDbContext context) : ControllerBase
 {
 [HttpGet]
@@ -60,4 +60,5 @@ var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
     }
 });
 }
+
 }

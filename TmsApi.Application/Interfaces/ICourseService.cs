@@ -1,4 +1,5 @@
 using TmsApi.Application.DTOs;
+using TmsApi.Domain.Entities;
 
 namespace TmsApi.Application.Interfaces;
 
@@ -8,5 +9,6 @@ public interface ICourseService
     Task<CourseResponseDto> CreateAsync(CreateCourseRequest courseRequest, CancellationToken ct);
     Task<bool> CodeExistsAsync(string code, CancellationToken ct);
     Task<PagedResponse<CourseResponseDto>> GetCoursesAsync(PagedRequest request, CancellationToken ct);
-    Task<TmsApi.Domain.Entities.Course?> GetByCodeAsync(string courseCode, CancellationToken ct);
+    Task<Course?> GetByCodeAsync(string courseCode, CancellationToken ct);
+    Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken ct);
 }

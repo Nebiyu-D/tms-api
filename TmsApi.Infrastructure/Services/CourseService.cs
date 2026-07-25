@@ -75,8 +75,16 @@ public class CourseService(TmsDbContext context, ILogger<CourseService> logger) 
         Page = request.Page,
         PageSize = request.PageSize
     };
-    throw new NotImplementedException();
 }
+
+public async Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken ct) {
+   return await context.Courses
+        .AsNoTracking()
+        .Include(c => c.Enrollments)
+        .OrderBy(c => c.Title)
+        .ToListAsync(ct);
+}
+
 public async Task<Course?> GetByCodeAsync(string courseCode, CancellationToken ct)
     {
         // implementation
