@@ -18,6 +18,13 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using TmsApi.Api.RateLimiting;
+using TmsApi.Infrastructure.Transcripts;
+using TmsApi.Application.Transcripts;
+using System.Threading.Channels;
+using TmsApi.Infrastructure.Workers;
+using TmsApi.Application.Hubs;
+using TmsApi.Application.Notifications;
+
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -164,6 +171,8 @@ builder.Services.AddOpenApi("v1", options =>
     options.ShouldInclude = description =>
     description.GroupName == "v1";
 });
+
+
 builder.Services.AddOpenApi("V2", options =>
 {
     options .ShouldInclude = description =>
@@ -181,6 +190,26 @@ builder.Services.AddApiVersioning(options =>
     options.GroupNameFormat = "'v'VVV";
     options.SubstituteApiVersionInUrl = true;
 });
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngular", policy =>
+    policy.WithOrigins("http://localhost:4200")
+    .AllowAnyHeader()
+    .AllowAnyMethod());
+});
+
+//builder.Services.AddSingleton<ITranscriptStatusStore, InMemoryTranscriptStatusStore>();
+
+builder.Services.AddSingleton<ITranscriptStatusStore, InMemoryTranscriptsStatusStore>();
+builder.Services.AddSingleton(Channel.CreateBounded<TranscriptRequest>(
+    new BoundedChannelOptions(100)
+    {
+        FullMode = BoundedChannelFullMode.Wait
+    }));
+builder.Services.AddHostedService<TranscriptWorker>();
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<ITranscriptNotificationService, SignalRTranscriptNotificationService>();
 
 var app = builder.Build();
 
@@ -203,16 +232,15 @@ if (app.Environment.IsDevelopment())
 }
 
 
+app.UseCors("AllowAngular");
 app.UseExceptionHandler();
-
 app.UseStatusCodePages();
 app.UseHttpsRedirection();
-
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
-
+app.MapHub<TmsHub>("/hubs/tms");
 // Session 1 endpoint
 app.MapGet("/api/assessments/results", () => Results.Ok(new
 {

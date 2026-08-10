@@ -10,6 +10,5 @@ namespace TmsApi.Application.Interfaces;
     Task<bool> ExistsAsync(int studentId, string courseCode, CancellationToken ct);
     Task AddAsync(Enrollment enrollment, CancellationToken ct);
     Task<IReadOnlyList<Enrollment>> GetByStudentIdAsync(int studentId, CancellationToken ct);
-
-
+    Task<IReadOnlyList<EnrollmentResponseDto>> GetAllAsync(CancellationToken ct);
 }

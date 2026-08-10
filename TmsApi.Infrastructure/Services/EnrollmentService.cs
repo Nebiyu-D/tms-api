@@ -53,6 +53,15 @@ namespace TmsApi.Infrastructure.Persistence;
         // implementation here
         return new List<Enrollment>();
     }
+    public async Task<IReadOnlyList<EnrollmentResponseDto>> GetAllAsync(CancellationToken ct)
+    {
+        var items = await context.Enrollments
+            .AsNoTracking()
+            .Select(e => new EnrollmentResponseDto(e.Id, e.CourseId, e.StudentId, e.EnrolledAt))
+            .ToListAsync(ct);
+
+        return items;
+    }
 }
   
   /////////////////////////////////////////////////////////////////////////////////////////////////
