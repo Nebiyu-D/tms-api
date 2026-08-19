@@ -126,6 +126,9 @@ namespace TmsApi.Infrastructure.Persistence.Migrations
                     b.Property<decimal?>("Grade")
                         .HasColumnType("numeric");
 
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsArchived")
                         .HasColumnType("boolean");
 

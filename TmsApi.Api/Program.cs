@@ -24,6 +24,7 @@ using System.Threading.Channels;
 using TmsApi.Infrastructure.Workers;
 using TmsApi.Application.Hubs;
 using TmsApi.Application.Notifications;
+using Microsoft.AspNetCore.Antiforgery;
 
 
 
@@ -129,16 +130,8 @@ LocalCacheExpiration = TimeSpan.FromMinutes(2)
 };
 });
 
-//M7 session 2 
-// Production-only leave commented in lab
-// builder.Services.AddStackExchangeRedisCache(options =>
-// {
-//options.Configuration = builder.Configuration.GetConnectionString("Redis");
-//options.InstanceName = "tms:";
-// });
-// builder.Services.AddHybridCache();
 
-// Exercise 2: DI Lifetimes
+
 builder.Services.AddSingleton<EnrollmentWorker>();
 
 builder.Services.AddScoped<IStudentService, StudentService>();
@@ -211,6 +204,30 @@ builder.Services.AddHostedService<TranscriptWorker>();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<ITranscriptNotificationService, SignalRTranscriptNotificationService>();
 
+var allowedOrigins = builder.Configuration
+.GetSection("AllowedOrigins").Get<string[]>()
+?? ["http://localhost:4200"];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("TmsClient", policy =>
+    {
+    policy.WithOrigins(allowedOrigins)
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .AllowCredentials() // Vital for HttpOnly auth cook ies in Session 2
+    .SetPreflightMaxAge(TimeSpan.FromMinutes(10));
+    });
+});
+
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-XSRF-TOKEN";
+});
+
+builder.Services.AddProblemDetails();
+
+
 var app = builder.Build();
 
 // Middleware — order matters
@@ -232,13 +249,31 @@ if (app.Environment.IsDevelopment())
 }
 
 
-app.UseCors("AllowAngular");
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true || context.Request.Cookies.ContainsKey("tms_auth"))
+    {
+        var antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>();
+        var tokens = antiforgery.GetAndStoreTokens(context);
+        context.Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken!,
+        new CookieOptions
+        {
+            HttpOnly = false,
+            Secure = !builder.Environment.IsDevelopment(),
+            SameSite = SameSiteMode.Strict});
+        }
+    await next(context);
+});
+
+app.UseCors("TmsClient");
 app.UseRateLimiter();
 app.MapHub<TmsHub>("/hubs/tms");
 // Session 1 endpoint

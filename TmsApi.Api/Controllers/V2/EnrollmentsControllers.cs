@@ -1,26 +1,32 @@
 using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using TmsApi.Application.Enrollments.Commands;
 using TmsApi.Application.Enrollments.Queries;
 using TmsApi.Application.DTOs;
 using TmsApi.Application.Interfaces;
+using TmsApi.Application.Hubs;
 
 namespace TmsApi.Api.Controllers.V2;
 
 [ApiController]
 [Route("api/v{version:apiVersion}/enrollments")]
-// [Route("api/v2/enrollments")]
 [ApiVersion("2.0")]
 public class EnrollmentsController : ControllerBase
 {
     private readonly IMediator _mediator;
     private readonly IEnrollmentService _enrollmentService;
+    private readonly IHubContext<TmsHub, ITmsHubClient> _hubContext;
 
-    public EnrollmentsController(IMediator mediator, IEnrollmentService enrollmentService)
+    public EnrollmentsController(
+        IMediator mediator, 
+        IEnrollmentService enrollmentService,
+        IHubContext<TmsHub, ITmsHubClient> hubContext)
     {
         _mediator = mediator;
         _enrollmentService = enrollmentService;
+        _hubContext = hubContext;
     }
 
     [HttpPost]
@@ -51,6 +57,16 @@ public class EnrollmentsController : ControllerBase
             });
     }
 
+    [HttpPost("{id}/approve")]
+    public async Task<IActionResult> Approve(string id, CancellationToken ct)
+    {
+        await _enrollmentService.ApproveAsync(id, ct);
+
+        await _hubContext.Clients.All.ReceiveEnrollmentStatusUpdated(id, "Approved");
+
+        return NoContent();
+    }
+
     [HttpGet("{studentId}/schedule")]
     public async Task<IActionResult> GetSchedule(
         int studentId, CancellationToken ct)
@@ -69,5 +85,3 @@ public class EnrollmentsController : ControllerBase
         return Ok(enrollments);
     }
 }
-
-
