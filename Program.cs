@@ -25,6 +25,9 @@ using TmsApi.Infrastructure.Workers;
 using TmsApi.Application.Hubs;
 using TmsApi.Application.Notifications;
 using Microsoft.AspNetCore.Antiforgery;
+using TmsApi.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+
 
 
 
@@ -130,16 +133,8 @@ LocalCacheExpiration = TimeSpan.FromMinutes(2)
 };
 });
 
-//M7 session 2 
-// Production-only leave commented in lab
-// builder.Services.AddStackExchangeRedisCache(options =>
-// {
-//options.Configuration = builder.Configuration.GetConnectionString("Redis");
-//options.InstanceName = "tms:";
-// });
-// builder.Services.AddHybridCache();
 
-// Exercise 2: DI Lifetimes
+
 builder.Services.AddSingleton<EnrollmentWorker>();
 
 builder.Services.AddScoped<IStudentService, StudentService>();
@@ -163,8 +158,7 @@ builder.Services.AddDbContext<TmsDbContext>(options =>options.UseNpgsql(builder.
 
 // Authentication/Authorization from Session 1
 builder.Services.AddAuthentication("Training")
-    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions,
-        TrainingAuthHandler>("Training", null);
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions,TrainingAuthHandler>("Training", null);
 builder.Services.AddAuthorization();
 
 builder.Services.AddOpenApi("v1", options =>
@@ -230,8 +224,26 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddAntiforgery(options =>
 {
-options.HeaderName = "X-XSRF-TOKEN";
+    options.HeaderName = "X-XSRF-TOKEN";
 });
+
+builder.Services.AddProblemDetails();
+
+builder.Services.AddIdentityCore<TmsUser>(options =>
+{
+    // Enterprise Password Policy
+    options.Password.RequiredLength = 12;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireDigit = true;
+    options.Password.RequireNonAlphanumeric = true;
+
+    // Brute-force Policy
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    options.Lockout.AllowedForNewUsers = true;
+})
+.AddRoles<IdentityRole>()
+.AddEntityFrameworkStores<TmsDbContext>();
 
 
 var app = builder.Build();

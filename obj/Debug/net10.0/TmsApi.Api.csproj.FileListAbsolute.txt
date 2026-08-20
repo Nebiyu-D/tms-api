@@ -10,11 +10,13 @@ D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Asp.Versioning.Abstractio
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Asp.Versioning.Http.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Asp.Versioning.Mvc.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Asp.Versioning.Mvc.ApiExplorer.dll
+D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\BCrypt-Net-Next.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\FluentValidation.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\FluentValidation.DependencyInjectionExtensions.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Humanizer.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\MediatR.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\MediatR.Contracts.dll
+D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.AspNetCore.OpenApi.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.Build.Framework.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.CodeAnalysis.dll
@@ -27,6 +29,7 @@ D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.EntityFramework
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Abstractions.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Design.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.Relational.dll
+D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.Extensions.Caching.Hybrid.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.Extensions.DependencyModel.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Abstractions.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.IdentityModel.JsonWebTokens.dll
@@ -140,4 +143,3 @@ D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\obj\Debug\net10.0\refint\TmsApi.Api.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\obj\Debug\net10.0\TmsApi.Api.pdb
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\obj\Debug\net10.0\TmsApi.Api.genruntimeconfig.cache
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\obj\Debug\net10.0\ref\TmsApi.Api.dll
-D:\Nebiyu D\Qiyas\tms-api\TmsApi.APi\bin\Debug\net10.0\Microsoft.Extensions.Caching.Hybrid.dll
