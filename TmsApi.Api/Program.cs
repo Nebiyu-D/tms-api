@@ -25,7 +25,12 @@ using TmsApi.Infrastructure.Workers;
 using TmsApi.Application.Hubs;
 using TmsApi.Application.Notifications;
 using Microsoft.AspNetCore.Antiforgery;
-
+using TmsApi.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System.Text;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -155,8 +160,7 @@ builder.Services.AddDbContext<TmsDbContext>(options =>options.UseNpgsql(builder.
 
 // Authentication/Authorization from Session 1
 builder.Services.AddAuthentication("Training")
-    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions,
-        TrainingAuthHandler>("Training", null);
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions,TrainingAuthHandler>("Training", null);
 builder.Services.AddAuthorization();
 
 builder.Services.AddOpenApi("v1", options =>
@@ -226,6 +230,43 @@ builder.Services.AddAntiforgery(options =>
 });
 
 builder.Services.AddProblemDetails();
+
+builder.Services.AddIdentityCore<TmsUser>(options =>
+{
+    // Enterprise Password Policy
+    options.Password.RequiredLength = 12;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireDigit = true;
+    options.Password.RequireNonAlphanumeric = true;
+
+    // Brute-force Policy
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    options.Lockout.AllowedForNewUsers = true;
+})
+.AddRoles<IdentityRole>()
+.AddEntityFrameworkStores<TmsDbContext>();
+
+builder.Services.AddScoped<TokenService>();
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(Options =>
+    {
+    Options.TokenValidationParameters = new TokenValidationParameters
+    {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
+            };
+});
 
 
 var app = builder.Build();
