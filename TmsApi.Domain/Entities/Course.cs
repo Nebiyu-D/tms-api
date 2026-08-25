@@ -9,5 +9,6 @@ namespace TmsApi.Domain.Entities
         public required string Title { get; set; }
         public int MaxCapacity { get; set; }
         public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
+        public string? InstructorId { get; set; }
     }
 }

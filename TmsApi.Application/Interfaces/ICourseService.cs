@@ -11,4 +11,5 @@ public interface ICourseService
     Task<PagedResponse<CourseResponseDto>> GetCoursesAsync(PagedRequest request, CancellationToken ct);
     Task<Course?> GetByCodeAsync(string courseCode, CancellationToken ct);
     Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken ct);
+    Task UpdateAsync(int id, UpdateCourseDto dto, CancellationToken cancellationToken);
 }

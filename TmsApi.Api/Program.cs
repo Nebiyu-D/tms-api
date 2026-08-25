@@ -31,6 +31,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
+using Tms.Api.Authorization;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -103,6 +105,13 @@ options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         opt.PermitLimit = 5;
         opt.QueueLimit = 20;
         opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+    });
+
+    options.AddFixedWindowLimiter("AuthLimiter", opt =>
+    {
+        opt.PermitLimit = 5;
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.QueueLimit = 0;
     });
 });
 
@@ -268,6 +277,10 @@ builder.Services.AddAuthentication(options =>
             };
 });
 
+builder.Services.AddAuthorizationBuilder()
+.AddPolicy("CanEditCourse", policy =>
+policy.Requirements.Add(new CourseInstructorRequirement()));
+builder.Services.AddSingleton<IAuthorizationHandler, CourseInstructorHandler>();
 
 var app = builder.Build();
 
@@ -295,6 +308,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -309,13 +323,21 @@ app.Use(async (context, next) =>
         {
             HttpOnly = false,
             Secure = !builder.Environment.IsDevelopment(),
-            SameSite = SameSiteMode.Strict});
-        }
+            SameSite = SameSiteMode.Strict
+        });
+    }
     await next(context);
 });
 
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
+    context.Response.Headers.Append("X-Frame-Options", "DENY");
+    context.Response.Headers.Append("Referrer-Policy", "strict-originwhen-cross-origin");
+    await next();
+});
+
 app.UseCors("TmsClient");
-app.UseRateLimiter();
 app.MapHub<TmsHub>("/hubs/tms");
 // Session 1 endpoint
 app.MapGet("/api/assessments/results", () => Results.Ok(new

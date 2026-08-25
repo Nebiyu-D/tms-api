@@ -4,8 +4,6 @@ using TmsApi.Application.DTOs;
 using TmsApi.Application.Interfaces;
 using Microsoft.Extensions.Logging;
 
-
-
 namespace TmsApi.Infrastructure.Persistence;
 
 public class CourseService(TmsDbContext context, ILogger<CourseService> logger) : ICourseService
@@ -85,11 +83,30 @@ public async Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken ct) {
         .ToListAsync(ct);
 }
 
-public async Task<Course?> GetByCodeAsync(string courseCode, CancellationToken ct)
+    public async Task<Course?> GetByCodeAsync(string courseCode, CancellationToken ct)
     {
         // implementation
         return null;
     }
+    
+    public async Task UpdateAsync(
+    int id,
+    UpdateCourseDto dto,
+    CancellationToken cancellationToken)
+{
+    var course = await context.Courses
+        .FindAsync([id], cancellationToken);
+
+    if (course is null)
+    {
+        return;
+    }
+
+    course.Title = dto.Title;
+    course.InstructorId = dto.InstructorId;
+
+    await context.SaveChangesAsync(cancellationToken);
+}
 }
 
 

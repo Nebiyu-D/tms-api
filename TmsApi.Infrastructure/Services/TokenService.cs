@@ -5,7 +5,6 @@ using Microsoft.IdentityModel.Tokens;
 using TmsApi.Infrastructure.Identity;
 using System.IdentityModel.Tokens.Jwt;
 
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace TmsApi.Infrastructure.Services;
 public class TokenService

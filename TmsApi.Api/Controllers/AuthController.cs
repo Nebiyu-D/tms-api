@@ -6,12 +6,16 @@ using TmsApi.Domain.Entities;
 using TmsApi.Infrastructure.Identity; // Adjust context namespace
 using TmsApi.Infrastructure.Services;
 using TmsApi.Infrastructure.Persistence;
+using Microsoft.AspNetCore.RateLimiting;
+
 //using TmsApi.
 
 namespace TmsApi.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[EnableRateLimiting("AuthLimiter")]
+
 public class AuthController : ControllerBase
 {
     private readonly UserManager<TmsUser> _userManager;

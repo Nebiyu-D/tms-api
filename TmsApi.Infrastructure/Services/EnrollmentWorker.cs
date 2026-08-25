@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TmsApi.Infrastructure.Persistence;
 using TmsApi.Application.Interfaces;
 
-//namespace TmsApi.Infrastructure.Persistence;
+namespace TmsApi.Infrastructure.Persistence;
 public class EnrollmentWorker
 {
     // IServiceScopeFactory — the correct way for a singleton to use a scoped service
