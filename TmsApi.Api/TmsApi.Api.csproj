@@ -42,9 +42,15 @@
     <Compile Include="..\WeatherForecast.cs" Link="WeatherForecast.cs" />
     <Compile Include="..\TrainingAuthHandler.cs" Link="TrainingAuthHandler.cs" />
     <!-- <Compile Include="..\RequestLoggingMiddleware.cs" Link="RequestLoggingMiddleware.cs" />
-    
     <Compile Include="..\Filters\AuditLogFilter.cs" Link="Filters\AuditLogFilter.cs" />
     <Compile Include="..\Data\DataSeeder.cs" Link="Data\DataSeeder.cs" /> -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute
+    Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+    <_Parameter1>TmsApi.Tests</_Parameter1>
+    </AssemblyAttribute>
   </ItemGroup>
 
 </Project>

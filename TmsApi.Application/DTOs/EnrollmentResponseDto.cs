@@ -3,6 +3,9 @@ namespace TmsApi.Application.DTOs;
 public record EnrollmentResponseDto(
     int Id,
     int CourseId,
+    string CourseName,
     int StudentId,
-    DateTime EnrollmentDate
+    string StudentName,
+    string Status,
+    DateTime EnrolledAt
 );

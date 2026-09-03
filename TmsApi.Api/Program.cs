@@ -151,8 +151,10 @@ builder.Services.AddSingleton<EnrollmentWorker>();
 builder.Services.AddScoped<IStudentService, StudentService>();
 builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<ICachedCourseService, CachedCourseService>();
-
+builder.Services.AddScoped<ICachedCourseService, CachedCourseService>();
 builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();     
+builder.Services.AddScoped<IAssessmentService, AssessmentService>();
+builder.Services.AddScoped<ICertificateService, CertificateService>();
 builder.Services.AddOptions<PaymentOptions>()
     .BindConfiguration("Payments")
     .ValidateDataAnnotations()
@@ -281,6 +283,7 @@ builder.Services.AddAuthorizationBuilder()
 .AddPolicy("CanEditCourse", policy =>
 policy.Requirements.Add(new CourseInstructorRequirement()));
 builder.Services.AddSingleton<IAuthorizationHandler, CourseInstructorHandler>();
+
 
 var app = builder.Build();
 
@@ -441,4 +444,7 @@ if (app.Environment.IsDevelopment())
     var context = scope.ServiceProvider.GetRequiredService<TmsDbContext>();
     await DataSeeder.SeedAsync(context);
 }
+
 app.Run();
+
+public partial class Program{ }

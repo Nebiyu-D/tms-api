@@ -13,7 +13,14 @@ namespace TmsApi.Infrastructure.Persistence;
             context.Enrollments
             .AsNoTracking()
             .Where(e => e.Id == id && e.CourseId == courseId)
-            .Select(e => new EnrollmentResponseDto(e.Id, e.CourseId, e.StudentId, e.EnrolledAt))
+            .Select(e => new EnrollmentResponseDto(
+                e.Id,
+                e.CourseId,
+                e.Course.Title,
+                e.StudentId,
+                e.Student.Name,
+                e.IsApproved ? "Approved" : "Pending",
+                e.EnrolledAt))
             .FirstOrDefaultAsync(ct);
     public async Task<EnrollmentResponseDto> CreateAsync(int courseId, EnrollStudentRequest request, CancellationToken ct)
     {
@@ -32,9 +39,12 @@ namespace TmsApi.Infrastructure.Persistence;
             .AsNoTracking() 
             .Where(e => e.CourseId == courseId) 
             .Select(e => new EnrollmentResponseDto(
-                e.Id, 
-                e.CourseId, 
-                e.StudentId, 
+                e.Id,
+                e.CourseId,
+                e.Course.Title,
+                e.StudentId,
+                e.Student.Name,
+                e.IsApproved ? "Approved" : "Pending",
                 e.EnrolledAt))
             .ToListAsync(ct);
     }
@@ -57,7 +67,14 @@ namespace TmsApi.Infrastructure.Persistence;
     {
         var items = await context.Enrollments
             .AsNoTracking()
-            .Select(e => new EnrollmentResponseDto(e.Id, e.CourseId, e.StudentId, e.EnrolledAt))
+            .Select(e => new EnrollmentResponseDto(
+                e.Id,
+                e.CourseId,
+                e.Course.Title,
+                e.StudentId,
+                e.Student.Name,
+                e.IsApproved ? "Approved" : "Pending",
+                e.EnrolledAt))
             .ToListAsync(ct);
 
         return items;

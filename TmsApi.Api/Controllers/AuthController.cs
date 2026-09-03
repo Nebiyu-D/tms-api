@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TmsApi.Domain.Entities;
-using TmsApi.Infrastructure.Identity; // Adjust context namespace
+using TmsApi.Infrastructure.Identity; 
 using TmsApi.Infrastructure.Services;
 using TmsApi.Infrastructure.Persistence;
 using Microsoft.AspNetCore.RateLimiting;
@@ -134,4 +134,55 @@ public class AuthController : ControllerBase
             refreshToken = newRefreshToken.Token
         });
     }
-}
+
+    public record RegisterRequest(
+        string Email,
+        string Password,
+        string FirstName,
+        string LastName,
+        string Role);
+
+    [HttpPost("register")]
+    public async Task<IActionResult> Register([FromBody]RegisterRequest request)
+    {
+        var existingUser = await _userManager.FindByEmailAsync(request.Email);
+        if (existingUser != null)
+        {
+            // Prevent account enumeration by returning a genericresponse
+            return Ok(new { message = "Registration requestreceived." });
+        }
+        var user = new TmsUser
+        {
+            UserName = request.Email,
+            Email = request.Email,
+            FirstName = request.FirstName,
+            LastName = request.LastName
+        };
+            var result = await _userManager.CreateAsync(user,
+            request.Password);
+        if (!result.Succeeded)
+        {
+            var errors = result.Errors.Select(e => e.Description);
+            return BadRequest(new { errors });
+        }
+        if (!await _roleManager.RoleExistsAsync(request.Role))
+        {
+        await _roleManager.CreateAsync(new
+        IdentityRole(request.Role));
+        }
+        await _userManager.AddToRoleAsync(user, request.Role);
+
+        if (string.Equals(request.Role, "Student", StringComparison.OrdinalIgnoreCase))
+        {
+            _context.Students.Add(new Student
+            {
+                RegistrationNumber = $"STU-{user.Id[..8].ToUpperInvariant()}",
+                Name = $"{request.FirstName} {request.LastName}".Trim(),
+                IsActive = true
+            });
+            await _context.SaveChangesAsync();
+        }
+
+        return Ok(new { message = "Registration successful." });
+        }
+}   
