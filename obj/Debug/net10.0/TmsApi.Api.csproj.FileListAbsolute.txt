@@ -143,3 +143,8 @@ D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\obj\Debug\net10.0\refint\TmsApi.Api.dll
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\obj\Debug\net10.0\TmsApi.Api.pdb
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\obj\Debug\net10.0\TmsApi.Api.genruntimeconfig.cache
 D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\obj\Debug\net10.0\ref\TmsApi.Api.dll
+D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.Bcl.Cryptography.dll
+D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.dll
+D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+D:\Nebiyu D\Qiyas\tms-api\TmsApi.Api\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll
