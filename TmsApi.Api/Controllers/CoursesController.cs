@@ -87,6 +87,7 @@ public class CoursesController(
         }
 
         var result = await courseService.CreateAsync(request, ct);
+        await cachedCourseService.InvalidateCourseCacheAsync(ct);
         return CreatedAtAction(nameof(GetCourseById), new { id = result.Id }, result);
     }
 
@@ -109,5 +110,19 @@ public class CoursesController(
 
         await courseService.UpdateAsync(id, dto, ct);
         return NoContent();
+    }
+
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteCourse(int id, CancellationToken ct)
+    {
+        var deleted = await courseService.DeleteAsync(id, ct);
+        if (deleted)
+        {
+            await cachedCourseService.InvalidateCourseCacheAsync(ct);
+        }
+
+        return deleted ? NoContent() : NotFound();
     }
 }

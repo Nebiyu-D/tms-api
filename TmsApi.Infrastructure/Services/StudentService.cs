@@ -11,58 +11,60 @@ namespace TmsApi.Infrastructure.Persistence;
 
 public class StudentService : IStudentService
 {
-    private readonly Dictionary<string, Student> _store = new();
     private readonly ILogger<StudentService> _logger;
-    private readonly TmsDbContext _context; // 1. Added database context field
+    private readonly TmsDbContext _context;
 
-    // 2. Combined constructor to accept both the DB Context and the Logger
     public StudentService(TmsDbContext context, ILogger<StudentService> logger)
     {
         _context = context;
         _logger = logger;
-        
-        // Seed data — all students enrolled in a course
-        var seeds = new[]
-        {
-            new Student { Id = 1, RegistrationNumber = "STU-001", Name = "Abeba", Age = 22, GPA = 3.8m },
-            new Student { Id = 2, RegistrationNumber = "STU-002", Name = "Kidane", Age = 21, GPA = 2.4m },
-            new Student { Id = 3, RegistrationNumber = "STU-003", Name = "Dawit", Age = 20, GPA = 3.1m },
-            new Student { Id = 4, RegistrationNumber = "STU-004", Name = "Sara", Age = 23, GPA = 3.9m },
-            new Student { Id = 5, RegistrationNumber = "STU-005", Name = "Frehiwot", Age = 19, GPA = 2.0m },
-        };
-        foreach (var s in seeds) _store[s.RegistrationNumber] = s;
     }
 
-    public Task<IReadOnlyList<Student>> GetAllAsync()
+    public async Task<IReadOnlyList<Student>> GetAllAsync()
     {
-        IReadOnlyList<Student> all = _store.Values.ToList();
-        return Task.FromResult(all);
+        return await _context.Students
+            .AsNoTracking()
+            .OrderBy(s => s.Id)
+            .ToListAsync();
     }
 
-    public Task<Student?> GetByIdAsync(string id)
+    public async Task<Student?> GetByIdAsync(string id)
     {
-        _store.TryGetValue(id, out var student);
+        var student = await _context.Students
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.RegistrationNumber == id);
+
         if (student is null)
             _logger.LogWarning("Student {StudentId} not found", id);
-        return Task.FromResult(student);
+        return student;
     }
 
-    public Task<Student> CreateAsync(Student student)
+    public async Task<Student> CreateAsync(Student student)
     {
-        _store[student.RegistrationNumber] = student;
+        student.Id = 0;
+        await _context.Students.AddAsync(student);
+        await _context.SaveChangesAsync();
+
         _logger.LogInformation("Created student {StudentId} {StudentName}",
             student.Id, student.Name);
-        return Task.FromResult(student);
+        return student;
     }
 
-    public Task<bool> DeleteAsync(string id)
+    public async Task<bool> DeleteAsync(string id)
     {
-        var removed = _store.Remove(id);
-        if (removed)
-            _logger.LogInformation("Deleted student {StudentId}", id);
-        else
+        var student = await _context.Students
+            .FirstOrDefaultAsync(s => s.RegistrationNumber == id);
+
+        if (student is null)
+        {
             _logger.LogWarning("Delete failed student {StudentId} not found", id);
-        return Task.FromResult(removed);
+            return false;
+        }
+
+        _context.Students.Remove(student);
+        await _context.SaveChangesAsync();
+        _logger.LogInformation("Deleted student {StudentId}", id);
+        return true;
     }
 
     public async Task<List<Student>> GetPagedStudentAsync(int pageNumber, int pageSize = 20, CancellationToken cancellationToken = default)

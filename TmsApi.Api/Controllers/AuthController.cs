@@ -145,6 +145,13 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody]RegisterRequest request)
     {
+        var role = request.Role.Trim();
+        if (!string.Equals(role, "Student", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(role, "Instructor", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new { errors = new[] { "The selected role is not supported." } });
+        }
+
         var existingUser = await _userManager.FindByEmailAsync(request.Email);
         if (existingUser != null)
         {
@@ -165,18 +172,42 @@ public class AuthController : ControllerBase
             var errors = result.Errors.Select(e => e.Description);
             return BadRequest(new { errors });
         }
-        if (!await _roleManager.RoleExistsAsync(request.Role))
+        if (!await _roleManager.RoleExistsAsync(role))
         {
-        await _roleManager.CreateAsync(new
-        IdentityRole(request.Role));
+            var roleResult = await _roleManager.CreateAsync(new IdentityRole(role));
+            if (!roleResult.Succeeded)
+            {
+                await _userManager.DeleteAsync(user);
+                return BadRequest(new { errors = roleResult.Errors.Select(e => e.Description) });
+            }
         }
-        await _userManager.AddToRoleAsync(user, request.Role);
 
-        if (string.Equals(request.Role, "Student", StringComparison.OrdinalIgnoreCase))
+        var addToRoleResult = await _userManager.AddToRoleAsync(user, role);
+        if (!addToRoleResult.Succeeded)
         {
+            await _userManager.DeleteAsync(user);
+            return BadRequest(new { errors = addToRoleResult.Errors.Select(e => e.Description) });
+        }
+
+        if (string.Equals(role, "Student", StringComparison.OrdinalIgnoreCase))
+        {
+            var yearPrefix = $"TMS-{DateTime.UtcNow.Year}-";
+            var existingNumbers = await _context.Students
+                .AsNoTracking()
+                .Where(s => s.RegistrationNumber.StartsWith(yearPrefix))
+                .Select(s => s.RegistrationNumber)
+                .ToListAsync();
+
+            var nextNumber = existingNumbers
+                .Select(number => int.TryParse(number[yearPrefix.Length..], out var sequence)
+                    ? sequence
+                    : 0)
+                .DefaultIfEmpty()
+                .Max() + 1;
+
             _context.Students.Add(new Student
             {
-                RegistrationNumber = $"STU-{user.Id[..8].ToUpperInvariant()}",
+                RegistrationNumber = $"{yearPrefix}{nextNumber:D4}",
                 Name = $"{request.FirstName} {request.LastName}".Trim(),
                 IsActive = true
             });

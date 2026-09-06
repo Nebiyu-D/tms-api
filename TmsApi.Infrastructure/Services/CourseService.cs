@@ -85,8 +85,11 @@ public async Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken ct) {
 
     public async Task<Course?> GetByCodeAsync(string courseCode, CancellationToken ct)
     {
-        // implementation
-        return null;
+        var normalizedCode = courseCode.Trim().ToUpper();
+
+        return await context.Courses
+            .Include(c => c.Enrollments)
+            .FirstOrDefaultAsync(c => c.Code.ToUpper() == normalizedCode, ct);
     }
     
     public async Task UpdateAsync(
@@ -107,6 +110,20 @@ public async Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken ct) {
 
     await context.SaveChangesAsync(cancellationToken);
 }
+
+    public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var course = await context.Courses.FindAsync([id], cancellationToken);
+        if (course is null)
+        {
+            return false;
+        }
+
+        context.Courses.Remove(course);
+        await context.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Deleted course {CourseId}", id);
+        return true;
+    }
 }
 
 

@@ -12,4 +12,5 @@ public interface ICourseService
     Task<Course?> GetByCodeAsync(string courseCode, CancellationToken ct);
     Task<IReadOnlyList<Course>> GetAllAsync(CancellationToken ct);
     Task UpdateAsync(int id, UpdateCourseDto dto, CancellationToken cancellationToken);
+    Task<bool> DeleteAsync(int id, CancellationToken cancellationToken);
 }

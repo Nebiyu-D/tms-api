@@ -24,13 +24,26 @@ namespace TmsApi.Infrastructure.Persistence;
             .FirstOrDefaultAsync(ct);
     public async Task<EnrollmentResponseDto> CreateAsync(int courseId, EnrollStudentRequest request, CancellationToken ct)
     {
-            var enrollment = new Enrollment
+        var studentExists = await context.Students
+            .AsNoTracking()
+            .AnyAsync(s => s.Id == request.StudentId, ct);
+
+        if (!studentExists)
+        {
+            throw new InvalidOperationException($"Student {request.StudentId} not found.");
+        }
+
+        var enrollment = new Enrollment
         {
             CourseId = courseId,
             StudentId = request.StudentId,
             EnrolledAt = DateTime.UtcNow
         };
-        throw new NotImplementedException();    
+
+        await context.Enrollments.AddAsync(enrollment, ct);
+        await context.SaveChangesAsync(ct);
+
+        return (await GetByIdAsync(courseId, enrollment.Id, ct))!;
     }
     // Place this right underneath your CreateAsync method:
     public async Task<IReadOnlyList<EnrollmentResponseDto>> GetByCourseAsync(int courseId, CancellationToken ct)
@@ -50,13 +63,14 @@ namespace TmsApi.Infrastructure.Persistence;
     }
     public async Task<bool> ExistsAsync(int studentId, string courseCode, CancellationToken ct)
     {
-        // query your repository/database here
-        return false;
+        return await context.Enrollments
+            .AsNoTracking()
+            .AnyAsync(e => e.StudentId == studentId && e.Course.Code == courseCode, ct);
     }
-    public Task AddAsync(Enrollment enrollment, CancellationToken ct)
+    public async Task AddAsync(Enrollment enrollment, CancellationToken ct)
     {
-        // implementation
-        return Task.CompletedTask;
+        await context.Enrollments.AddAsync(enrollment, ct);
+        await context.SaveChangesAsync(ct);
     }
     public async Task<IReadOnlyList<Enrollment>> GetByStudentIdAsync(int studentId, CancellationToken ct)
     {
