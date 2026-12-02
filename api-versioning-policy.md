@@ -1,0 +1,5 @@
+TMS API Versioning Policy
+1. Change ClassificationBreaking Changes (Requires major version bump, e.g., v1 $\rightarrow$ v2): Removing or renaming fields, changing status codes, tightening validation, or altering default sort orders.  Additive Changes (Non-breaking, applied in-place): Adding optional fields, adding new endpoints, or adding optional query parameters.  
+2. Sunset Window6-Month Support Minimum: Deprecated versions remain fully supported for at least 6 months after a successor release to allow clients time to migrate.  
+3. CommunicationAutomated HTTP Headers (Day 1 of successor release):Deprecation: true  Sunset: <RFC 7231 Date>  Link: <URI>; rel="successor-version"  Out-of-Band Channels: CHANGELOG updates, direct email notifications to API key holders, and calendar invites for the final shutdown date.  
+4. Version UpgradesDirect Migration Allowed: Clients can upgrade directly from older versions to any newer version (e.g., v1 $\rightarrow$ v3) without stepping through intermediate releases. 
