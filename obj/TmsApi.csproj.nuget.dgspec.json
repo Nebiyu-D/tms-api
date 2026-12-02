@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\Nebiyu D\\Qiyas\\tmsapi\\TmsApi.csproj": {}
+    "D:\\Nebiyu D\\Qiyas\\tms-api\\TmsApi.csproj": {}
   },
   "projects": {
-    "D:\\Nebiyu D\\Qiyas\\tmsapi\\TmsApi.csproj": {
+    "D:\\Nebiyu D\\Qiyas\\tms-api\\TmsApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\Nebiyu D\\Qiyas\\tmsapi\\TmsApi.csproj",
+        "projectUniqueName": "D:\\Nebiyu D\\Qiyas\\tms-api\\TmsApi.csproj",
         "projectName": "TmsApi",
-        "projectPath": "D:\\Nebiyu D\\Qiyas\\tmsapi\\TmsApi.csproj",
+        "projectPath": "D:\\Nebiyu D\\Qiyas\\tms-api\\TmsApi.csproj",
         "packagesPath": "C:\\Users\\Nebiyu\\.nuget\\packages\\",
-        "outputPath": "D:\\Nebiyu D\\Qiyas\\tmsapi\\obj\\",
+        "outputPath": "D:\\Nebiyu D\\Qiyas\\tms-api\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Nebiyu\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -45,6 +45,32 @@
         "net10.0": {
           "framework": "net10.0",
           "targetAlias": "net10.0",
+          "dependencies": {
+            "Microsoft.AspNetCore.OpenApi": {
+              "target": "Package",
+              "version": "[10.0.9, )"
+            },
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.0.9, )"
+            },
+            "Microsoft.EntityFrameworkCore.Tools": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[10.0.9, )"
+            },
+            "Npgsql.EntityFrameworkCore.PostgreSQL": {
+              "target": "Package",
+              "version": "[10.0.2, )"
+            },
+            "Scalar.AspNetCore": {
+              "target": "Package",
+              "version": "[2.16.3, )"
+            }
+          },
           "imports": [
             "net461",
             "net462",
