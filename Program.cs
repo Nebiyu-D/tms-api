@@ -26,6 +26,15 @@ using Microsoft.AspNetCore.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddSingleton<EnrollmentWorker>();
+builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
+
+builder.Host.UseDefaultServiceProvider(options =>
+{
+options.ValidateScopes = true;
+options.ValidateOnBuild = true;
+});
+
 // 1. SERVICES REGISTRATION
 builder.Services.AddControllers(); // Required for your template
 
@@ -60,3 +69,18 @@ app.MapGet("/api/assessments/results", () => Results.Ok(new
 })).RequireAuthorization(); // Ensures anonymous callers are blocked
 
 app.Run();
+
+// M4 session 2 
+
+
+app.MapGet("/api/enrollments/worker-smoke", (EnrollmentWorker worker) =>
+{
+worker.ProcessBatch();
+return Results.Ok("processed");
+});
+
+
+builder.Services.AddOptions<PaymentOptions>()
+    .BindConfiguration("Payments")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
