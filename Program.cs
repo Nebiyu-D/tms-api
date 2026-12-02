@@ -1,62 +1,129 @@
-/*using Microsoft.AspNetCore.Authentication;
+using Scalar.AspNetCore; 
+using Microsoft.EntityFrameworkCore;
+using tms_api.Data;
+using tms_api.Entities;
+using tms_api.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Validate scopes at startup — catches captive dependency bugs immediately
+builder.Host.UseDefaultServiceProvider(options =>
+{
+    options.ValidateScopes = true;
+    options.ValidateOnBuild = true;
+});
+//services
 
 builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails(); 
 
+// Exercise 2: DI Lifetimes
+builder.Services.AddSingleton<EnrollmentWorker>();
+builder.Services.AddSingleton<IEnrollmentService, EnrollmentService>();
 
+builder.Services.AddSingleton<IStudentService, StudentService>();
+builder.Services.AddSingleton<ICourseService, CourseService>();
+// Exercise 3: Options Pattern — validates at startup, not at first request
+builder.Services.AddOptions<PaymentOptions>()
+    .BindConfiguration("Payments")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
-var app = builder.Build();
+// M5 Register TmsDbContext scoped for incoming HTTP requests
+builder.Services.AddDbContext<TmsDbContext>(options =>options.UseNpgsql(builder.Configuration.GetConnectionString("TmsDatabase"))
+    .LogTo(Console.WriteLine, LogLevel.Information)  //Log SQL to output window
+    .EnableSensitiveDataLogging());  //show parameter in query logs (dev only)
 
-// Configure the HTTP request pipeline.
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
-app.MapControllers();
-
-app.Run();
- 
-  //////////////////////////////////////////////////////////////////////////////////   */
-
-
-using Microsoft.AspNetCore.Authentication;
-
-var builder = WebApplication.CreateBuilder(args);
-
-// 1. SERVICES REGISTRATION
-builder.Services.AddControllers(); // Required for your template
-
-// Register our training auth scheme
+// Authentication/Authorization from Session 1
 builder.Services.AddAuthentication("Training")
-    .AddScheme<AuthenticationSchemeOptions, TrainingAuthHandler>("Training", null);
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions,
+        TrainingAuthHandler>("Training", null);
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// 2. MIDDLEWARE PIPELINE
+// Middleware — order matters
 app.UseMiddleware<RequestLoggingMiddleware>();
 
-// 2. Error handling and system standard middleware
-app.UseExceptionHandler("/error"); // Wire slot early for future ProblemDetails
+// Exercise 7: environment toggle
+if (app.Environment.IsDevelopment())
+{
+    // Dev only — interactive API explorer
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+
+
+app.UseExceptionHandler();
+
+app.UseStatusCodePages();
 app.UseHttpsRedirection();
+
 app.UseRouting();
-
-
-// Authentication & Authorization MUST come before Endpoints/Mapping
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapControllers(); // Maps controller routes if any
-
-// 3. SECURED ENDPOINT
+// Session 1 endpoint
 app.MapGet("/api/assessments/results", () => Results.Ok(new
 {
     courseCode = "CS-101",
     studentId = "S-001",
     letterGrade = "A"
-})).RequireAuthorization(); // Ensures anonymous callers are blocked
+}))
+.RequireAuthorization();
+
+/* Exercise 6: error test route
+app.MapGet("/api/error", () =>
+{
+    throw new TmsDatabaseException("Simulated database failure for ProblemDetails testing");
+}); */
+
+// Exercise 5: wire up controllers
+app.MapControllers();
+
+// Exercise 2: test the worker
+app.MapGet("/api/enrollments/worker-smoke", (EnrollmentWorker worker) =>
+{
+    worker.ProcessBatch();
+    return Results.Ok("batch processed");
+});
+
+//M5 session 2
+// Seed test data at startup
+using (var scope = app.Services.CreateScope())
+{
+var context = scope.ServiceProvider.GetRequiredService<TmsDbContext>();
+context.Database.Migrate(); 
+if (!context.Students.Any())
+{
+var students = new List<Student>
+{
+new() { RegistrationNumber = "TMS-2026-0001", Name = "Alice Smith", GPA = 3.8m, IsActive = true },
+new() { RegistrationNumber = "TMS-2026-0002", Name = "Bob Jones", GPA = 2.9m, IsActive = true },
+new() { RegistrationNumber = "TMS-2026-0003", Name = "Charlie Brown", GPA = 3.4m, IsActive = false },
+new() { RegistrationNumber = "TMS-2026-0004", Name = "DianaPrince", GPA = 3.9m, IsActive = true },
+new() { RegistrationNumber = "TMS-2026-0005", Name = "EvanWright", GPA = 2.5m, IsActive = true }
+};
+context.Students.AddRange(students);
+var courses = new List<Course>
+{
+new() { Code = "CS-101", Title = "Introduction to ComputerScience", Capacity = 30 },
+new() { Code = "CS-201", Title = "Data Structures and Algorithms", Capacity = 25 },
+new() { Code = "MAT-101", Title = "Calculus I", Capacity =40 }
+};
+context.Courses.AddRange(courses);
+context.SaveChanges();
+var enrollments = new List<Enrollment>
+{
+new() { StudentId = students[0].Id, CourseId = courses[0].Id, Grade = 4.0m },
+new() { StudentId = students[0].Id, CourseId = courses[1].Id, Grade = 3.6m },
+new() { StudentId = students[1].Id, CourseId = courses[0].Id, Grade = 2.8m },
+new() { StudentId = students[3].Id, CourseId = courses[1].Id, Grade = 3.9m }
+};
+context.Enrollments.AddRange(enrollments);
+context.SaveChanges();
+}
+}
 
 app.Run();
